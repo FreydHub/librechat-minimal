@@ -1,0 +1,10 @@
+{
+  "operatorRole": "ADMIN",
+  "interfaceLanguage": "ru",
+  "browserLocale": "en-US",
+  "localLLMAfterRuntimeMove": "passed",
+  "persistedConversationId": "ff2180ac-fe8b-5c17-b366-a08b85ec3b0a",
+  "persistedMessages": 2,
+  "persistedContentsMatch": true,
+  "after": "docker compose down, clean-room deployment, down, original ./setup.sh"
+}

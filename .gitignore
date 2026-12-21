@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+data-node/
+uploads/
+logs/
+backups/
+tmp/
+node_modules/
+test-results/
+playwright-report/
+*.log
+.librechat.*
+LOCAL_ACCESS.md
+output/*.zip

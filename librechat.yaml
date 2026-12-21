@@ -1,0 +1,83 @@
+version: 1.3.19
+cache: true
+interface:
+  customWelcome: 'Здравствуйте! Чем помочь?'
+  modelSelect: true
+  parameters: false
+  presets: false
+  prompts: false
+  bookmarks: false
+  memories: false
+  multiConvo: false
+  agents: false
+  remoteAgents:
+    use: false
+    create: false
+    share: false
+    public: false
+  marketplace:
+    use: false
+  mcpServers:
+    use: false
+    create: false
+    share: false
+    public: false
+  skills: false
+  sharedLinks: false
+  schedules: false
+  temporaryChat: false
+  runCode: false
+  webSearch: false
+  fileSearch: false
+  fileCitations: false
+  feedback: false
+  contextUsage: false
+  contextCost: false
+  peoplePicker:
+    users: false
+    groups: false
+    roles: false
+  buildInfo: false
+  mascot: false
+  composerRecentFiles: 0
+  replyNotifications:
+    tabBadge: false
+    desktop: false
+    sound: false
+endpoints:
+  custom:
+    - name: Corporate
+      apiKey: '${LLM_API_KEY}'
+      baseURL: '${LLM_BASE_URL}'
+      models:
+        default: ["qwen3:4b-instruct"] # setup:model-list
+        fetch: false
+      modelDisplayLabel: 'Ассистент'
+      titleConvo: true
+      titleModel: "qwen3:4b-instruct" # setup:title-model
+      titleMethod: completion
+      titleTiming: final
+      titlePromptTemplate: |-
+        Пользователь: {input}
+        Ассистент: {output}
+      titlePrompt: >-
+        Составь краткое название диалога из 3–6 слов строго на русском языке,
+        независимо от языка сообщений. Переведи смысл на русский.
+        Не используй латинские буквы: переведи все обычные слова.
+        Верни только название без кавычек, пояснений, тегов и точки в конце.
+        /no_think
+        Диалог: {convo}
+        Название строго на русском языке:
+      addParams:
+        think: false
+        temperature: 0
+      dropParams: [stop, frequency_penalty, presence_penalty]
+fileConfig:
+  endpoints:
+    all:
+      disabled: true
+speech:
+  speechTab:
+    speechToText: false
+    textToSpeech: false
+    conversationMode: false

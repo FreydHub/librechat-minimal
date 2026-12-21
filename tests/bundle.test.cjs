@@ -1,0 +1,25 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const zlib = require('node:zlib');
+const { execFileSync } = require('node:child_process');
+test('release-style frozen namespace gets a patched default dictionary and matching compressed assets', () => {
+  fs.mkdirSync('tmp', { recursive: true });
+  const dir = fs.mkdtempSync(path.resolve('tmp/bundle-test-'));
+  fs.mkdirSync(path.join(dir, 'assets'));
+  fs.writeFileSync(path.join(dir, 'index.html'), '<html lang="en-US"><head></head></html>');
+  const original = 'const d={com_auth_login:"Вход",chat_direction_left_to_right:"Слева направо",com_auth_email:"Email"};const t=Object.freeze({get com_auth_email(){return "Email"},default:d});export{t as t};';
+  const file = path.join(dir, 'assets/locale-ru.js');
+  fs.writeFileSync(file, original);
+  fs.writeFileSync(file + '.gz', zlib.gzipSync(original));
+  fs.writeFileSync(file + '.br', zlib.brotliCompressSync(original));
+  execFileSync(process.execPath, ['scripts/localize.cjs'], { env: { ...process.env, CLIENT_DIST: dir, RU_PATCH: path.resolve('localization/ru.json') } });
+  const patched = fs.readFileSync(file, 'utf8');
+  const result = vm.runInNewContext(patched.replace('export{t as t};', 't.default;'));
+  assert.equal(result.com_auth_email, 'Электронная почта');
+  assert.equal(zlib.gunzipSync(fs.readFileSync(file + '.gz')).toString(), patched);
+  assert.equal(zlib.brotliDecompressSync(fs.readFileSync(file + '.br')).toString(), patched);
+  assert.match(fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), /<head>\n<script src="\/ru-default.js">/);
+});

@@ -1,0 +1,17 @@
+{
+  "method": "mongodump --archive --gzip / mongorestore --archive --gzip",
+  "workingDatabase": "LibreChat",
+  "restoreDatabase": "LibreChatAcceptanceRestore",
+  "sourceCounts": {
+    "users": 8,
+    "conversations": 8,
+    "messages": 16
+  },
+  "restoredCounts": {
+    "users": 8,
+    "conversations": 8,
+    "messages": 16
+  },
+  "match": true,
+  "testDatabaseRemoved": true
+}

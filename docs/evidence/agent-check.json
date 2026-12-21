@@ -1,0 +1,34 @@
+{
+  "question": "Объясни, как устроен проект и как включить в нём вкладку агентов",
+  "model": "qwen3:4b-instruct",
+  "sources": [
+    {
+      "file": "AGENTS.md",
+      "sha256": "8b05292bee6d27db2d5d6e9813d8dab4631268384753851e7fcef07a34421aeb"
+    },
+    {
+      "file": "docs/ARCHITECTURE.md",
+      "sha256": "0743b7b050917b449a5ffd1b72e60b86cfbe2d7dd264d3c0c80a2a8e031f2291"
+    },
+    {
+      "file": "docs/SCALING.md",
+      "sha256": "4452e78e5c847218b7e7ef1120451eb999ee1dcf8fe32826784c3d1fc59e8886"
+    }
+  ],
+  "answer": "**Контейнеры**: `api`, `mongodb`  \n**Хранилища**: `./data-node`, `./uploads`, `./logs`  \n**Внешний LLM**: OpenAI-совместимый endpoint (через `LLM_BASE_URL`)  \n\n**Для вкладки агентов**:  \n- В `docker-compose.yml` изменить поле `ENDPOINTS`:  \n  **Поле**: `ENDPOINTS`  \n  **Значение**: `ENDPOINTS: custom,agents`  \n  **Провайдер**: `custom`  \n- В `librechat.yaml` добавить:  \n  ```yaml\n  interface:\n    agents:\n      use: true\n      create: true\n      share: false\n      public: false\n    marketplace:\n      use: true\n  endpoints:\n    agents:\n      allowedProviders: [Corporate]\n  ```  \n- Перезапустить:  \n  ```bash\n  docker compose up -d --force-recreate api\n  ```  \n- Выйти и войти снова для обновления прав.  \n\n**Примечание**: Агенты не требуют Postgres/RAG/Redis. Проверьте `/api/endpoints` и права роли.",
+  "checks": {
+    "services": true,
+    "provider": true,
+    "agents": true,
+    "endpoint": true,
+    "apply": true
+  },
+  "usage": {
+    "prompt_tokens": 3902,
+    "prompt_tokens_details": {
+      "cached_tokens": 1
+    },
+    "completion_tokens": 267,
+    "total_tokens": 4169
+  }
+}

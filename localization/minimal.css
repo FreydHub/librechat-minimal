@@ -1,0 +1,10 @@
+/* v0.8.9 renders the composer palette even with every upload/tool disabled.
+   This is presentation only: librechat.yaml enforces the upload/tool policy. */
+[data-testid="composer-palette-button"] {
+  display: none !important;
+}
+/* ProjectsSection.tsx has no deployment switch in v0.8.9. Its release-pinned
+   root class is unique; remove this selector to bring back project navigation. */
+nav [class="flex flex-col px-3 pt-3 text-sm"] {
+  display: none !important;
+}

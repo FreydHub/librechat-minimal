@@ -1,0 +1,17 @@
+{
+  "stats": {
+    "startTime": "2026-12-21T00:58:02.432Z",
+    "duration": 62022.48,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "locale": "en-US",
+  "titles": {
+    "russianPrompt": "Как ухаживать за кактусом",
+    "englishPrompt": "Как варить рис"
+  },
+  "llm": "qwen3:4b-instruct",
+  "endpoint": "http://host.docker.internal:11434/v1"
+}

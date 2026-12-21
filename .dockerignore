@@ -1,0 +1,9 @@
+*
+!Dockerfile
+!scripts/
+!scripts/localize.cjs
+!scripts/ru-default.js
+!scripts/title-ru.cjs
+!localization/
+!localization/ru.json
+!localization/minimal.css

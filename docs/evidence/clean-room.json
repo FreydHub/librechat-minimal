@@ -1,0 +1,17 @@
+{
+  "sourceTree": "7d35f07670e7705d6eba4d2011f7342ecc9aec7b",
+  "sourceFiles": 29,
+  "envBefore": false,
+  "dataBefore": false,
+  "command": "./setup.sh",
+  "exitCode": 0,
+  "secretHexLengths": {
+    "JWT_SECRET": 64,
+    "JWT_REFRESH_SECRET": 64,
+    "CREDS_KEY": 64,
+    "CREDS_IV": 32
+  },
+  "registrationStatus": 200,
+  "browserLocale": "en-US",
+  "interfaceLanguage": "ru"
+}

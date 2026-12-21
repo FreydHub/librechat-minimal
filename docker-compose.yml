@@ -1,0 +1,70 @@
+name: ${COMPOSE_PROJECT_NAME:-librechat-minimal}
+services:
+  api:
+    image: librechat-minimal:0.8.9-ru1
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: api
+    init: true
+    restart: unless-stopped
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${PORT:-3080}:3080"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      NODE_OPTIONS: --require=/app/title-ru.cjs
+      ENFORCE_RUSSIAN_TITLES: "true"
+      HOST: 0.0.0.0
+      PORT: "3080"
+      CONFIG_PATH: /app/librechat.yaml
+      LIBRECHAT_LOG_DIR: /app/logs
+      MONGO_URI: mongodb://mongodb:27017/LibreChat
+      ENDPOINTS: custom
+      SEARCH: "false"
+      USE_REDIS: "false"
+      USE_REDIS_STREAMS: "false"
+      SCHEDULES_SINGLE_PROCESS: "true"
+      RAG_API_URL: ""
+      NO_INDEX: "true"
+      STATIC_CACHE_MAX_AGE: "0"
+      STATIC_CACHE_S_MAX_AGE: "0"
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    volumes:
+      - ./librechat.yaml:/app/librechat.yaml:ro
+      - ./uploads:/app/uploads
+      - ./logs:/app/logs
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+  mongodb:
+    image: mongo:7
+    container_name: mongodb
+    restart: unless-stopped
+    command: [mongod, --noauth, --bind_ip_all]
+    volumes:
+      - ./data-node:/data/db
+    healthcheck:
+      test: [CMD, mongosh, --quiet, --eval, "quit(db.adminCommand('ping').ok ? 0 : 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
