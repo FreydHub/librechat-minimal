@@ -1,6 +1,7 @@
 {
-  "sourceTree": "7d35f07670e7705d6eba4d2011f7342ecc9aec7b",
-  "sourceFiles": 29,
+  "verifiedUtc": "2026-12-21T12:09:03.498Z",
+  "sourceTree": "e4438002e034880fbcbf61b1c1769830ab3e615f",
+  "sourceFiles": 44,
   "envBefore": false,
   "dataBefore": false,
   "command": "./setup.sh",
@@ -12,6 +13,7 @@
     "CREDS_IV": 32
   },
   "registrationStatus": 200,
+  "freshAccountLogin": true,
   "browserLocale": "en-US",
   "interfaceLanguage": "ru"
 }

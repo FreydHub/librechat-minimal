@@ -17,7 +17,7 @@ async function login(page) {
   await page.locator('#email').fill(credentials.email);
   await page.locator('#password').fill(credentials.password);
   await page.getByRole('button', { name: 'Продолжить', exact: true }).click();
-  await expect(page.locator('textarea').first()).toBeVisible();
+  await expect(page.getByTestId('text-input')).toBeVisible();
   return (url) => page.request.get(url, { headers: { authorization } });
 }
 
@@ -47,7 +47,7 @@ test.describe.serial('Приёмка минимального LibreChat', () => 
     await page.locator('#email').fill(credentials.email);
     await page.locator('#password').fill(credentials.password);
     await page.getByRole('button', { name: 'Продолжить', exact: true }).click();
-    await expect(page.locator('textarea').first()).toBeVisible();
+    await expect(page.getByTestId('text-input')).toBeVisible();
     await page.context().storageState({ path: stateFile });
     fs.writeFileSync(path.join(artifact, 'test-account.json'), JSON.stringify(credentials, null, 2), { mode: 0o600 });
     expect(errors).toEqual([]);
@@ -58,7 +58,7 @@ test.describe.serial('Приёмка минимального LibreChat', () => 
     const page = await context.newPage();
     const api = await login(page);
     await page.goto('/c/new');
-    await expect(page.locator('textarea').first()).toBeVisible();
+    await expect(page.getByTestId('text-input')).toBeVisible();
     await expect(page.getByTestId('nav-agents-marketplace-button')).toHaveCount(0);
     await expect(page.getByTestId('composer-palette-button')).toBeHidden();
     await expect(page.locator('input[type=file]')).toBeHidden();
@@ -89,10 +89,10 @@ test.describe.serial('Приёмка минимального LibreChat', () => 
     const page = await context.newPage();
     const api = await login(page);
     await page.goto('/c/new');
-    await expect(page.locator('textarea').first()).toBeVisible();
+    await expect(page.getByTestId('text-input')).toBeVisible();
     await expect(page.getByTestId('model-selector-button')).toContainText('qwen3:4b-instruct');
-    await page.locator('textarea').first().fill('Ответь по-русски одним коротким предложением: как ухаживать за комнатным кактусом?');
-    await page.locator('textarea').first().press('Enter');
+    await page.getByTestId('text-input').fill('Ответь по-русски одним коротким предложением: как ухаживать за комнатным кактусом?');
+    await page.getByTestId('text-input').press('Enter');
     await expect(page).toHaveURL(/\/c\/(?!new)[a-f0-9-]+/, { timeout: 90_000 });
     await expect(page.getByRole('button', { name: /остановить|прервать/i })).toHaveCount(0, { timeout: 150_000 });
     // Poll the persisted title: it arrives asynchronously after the final response.
@@ -114,10 +114,11 @@ test.describe.serial('Приёмка минимального LibreChat', () => 
     expect(texts).not.toMatch(/Error connecting|error occurred/i);
     conversationURL = page.url();
     conversationTitle = convo.title;
+    await expect(page.getByText(conversationTitle, { exact: true })).toBeVisible();
     await page.screenshot({ path: path.join(artifact, '05-real-llm-chat.png'), fullPage: true });
     await page.goto('/c/new');
-    await page.locator('textarea').first().fill('In one short sentence, explain how to cook rice.');
-    await page.locator('textarea').first().press('Enter');
+    await page.getByTestId('text-input').fill('In one short sentence, explain how to cook rice.');
+    await page.getByTestId('text-input').press('Enter');
     await expect(page).toHaveURL(/\/c\/(?!new)[a-f0-9-]+/, { timeout: 90_000 });
     const enId = page.url().split('/c/')[1];
     await expect.poll(async () => {
@@ -127,6 +128,7 @@ test.describe.serial('Приёмка минимального LibreChat', () => 
     const enConvo = await (await api(`/api/convos/${enId}`)).json();
     expect(enConvo.title).not.toMatch(/[A-Za-z]/);
     expect(enConvo.title).toMatch(/[Рр]ис/);
+    await expect(page.getByText(enConvo.title, { exact: true })).toBeVisible();
     fs.writeFileSync(path.join(artifact, 'conversation-english-title.json'), JSON.stringify({ title: enConvo.title }, null, 2));
     await context.close();
   });

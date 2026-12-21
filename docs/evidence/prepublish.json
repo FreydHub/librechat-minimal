@@ -1,0 +1,61 @@
+{
+  "verifiedUtc": "2026-12-21T12:10:39.944Z",
+  "unitTests": {
+    "passed": 12,
+    "failed": 0
+  },
+  "e2e": {
+    "startTime": "2026-12-21T12:06:02.149Z",
+    "duration": 74258.197,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "docsChecks": {
+    "services": true,
+    "provider": true,
+    "agents": true,
+    "endpoint": true,
+    "apply": true
+  },
+  "cleanRoom": {
+    "localAccessUnchanged": true,
+    "envUnchanged": true,
+    "verifiedUtc": "2026-12-21T12:09:36.2583761Z",
+    "restoredOriginalStack": true,
+    "database": {
+      "users": {
+        "contentsUnchanged": true,
+        "count": 12
+      },
+      "conversations": {
+        "contentsUnchanged": true,
+        "count": 14
+      },
+      "messages": {
+        "contentsUnchanged": true,
+        "count": 28
+      }
+    },
+    "cleanRoomSetup": true
+  },
+  "restoredOperatorLogin": true,
+  "restoredTestAccountLogin": true,
+  "savedMessagesUnchanged": true,
+  "healthyContainers": [
+    "api",
+    "mongodb"
+  ],
+  "npmAudit": {
+    "scope": "repository test tooling, not the upstream Docker image",
+    "knownVulnerabilities": 0
+  },
+  "sourceReview": {
+    "compose": true,
+    "setup": true,
+    "localization": true,
+    "titlePolicy": true,
+    "documentationLinks": true
+  }
+}

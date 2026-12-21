@@ -2,12 +2,14 @@
 
 Корпоративный чат на LibreChat **v0.8.9**. В Docker запускаются только `api` и `mongodb` (`mongo:7`). По умолчанию интерфейс русский. LLM подключается через OpenAI-совместимый API; бесплатный локальный вариант — Ollama на хосте.
 
+Для технической проверки: [отчёт по всем критериям](docs/ACCEPTANCE.md), [пошаговая демонстрация](docs/DEMO.md), [архитектура](docs/ARCHITECTURE.md) и [протоколы со снимками](docs/evidence/). Рабочие данные, пароли и локальные секреты в репозиторий не входят.
+
 ## Быстрый старт
 
 Нужны Docker Engine / Docker Desktop с Compose v2 (`up --wait`), Bash, OpenSSL, интернет для первой загрузки образов и работающий LLM endpoint. Для Windows используйте **Git Bash** и Linux containers в Docker Desktop.
 
 ```bash
-git clone <URL-этого-репозитория> librechat-minimal
+git clone https://github.com/FreydHub/librechat-minimal.git
 cd librechat-minimal
 ./setup.sh
 ```
