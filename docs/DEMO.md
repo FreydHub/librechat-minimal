@@ -2,8 +2,8 @@
 
 Сценарий для этого Windows-компьютера, примерно на 15–20 минут. Покрывает все пять критериев PDF-ТЗ и дополнительные требования к конфигурации, документации и эксплуатации.
 
-Основная папка: `C:\Users\User\Documents\ChatGPT\Работа`.
-Папка показа: `C:\Users\User\Documents\LibreChat-demo` — новая копия с собственной базой.
+Основная папка: `C:\Users\User\Desktop\LibreChat-Minimal`.
+Папка показа: `C:\Users\User\Desktop\LibreChat-Demo` — новая копия с собственной базой.
 
 Для основного показа используйте **Git Bash**. Запуск Ollama выполняется из **PowerShell 7**. Нужны два окна Git Bash: основное для команд и отдельное для тестового браузера.
 
@@ -13,7 +13,7 @@
 2. В PowerShell 7 запустите подготовленного локального LLM-провайдера:
 
 ```powershell
-Set-Location -LiteralPath 'C:\Users\User\Documents\ChatGPT\Работа'
+Set-Location -LiteralPath 'C:\Users\User\Desktop\LibreChat-Minimal'
 .\scripts\start-local-llm.ps1
 ```
 
@@ -30,13 +30,13 @@ Docker, Bash/OpenSSL и доступный LLM endpoint — подготовле
 В основном окне Git Bash:
 
 ```bash
-cd "/c/Users/User/Documents/ChatGPT/Работа"
+cd "/c/Users/User/Desktop/LibreChat-Minimal"
 docker compose down
-git clone . "/c/Users/User/Documents/LibreChat-demo"
-cd "/c/Users/User/Documents/LibreChat-demo"
+git clone . "/c/Users/User/Desktop/LibreChat-Demo"
+cd "/c/Users/User/Desktop/LibreChat-Demo"
 ```
 
-`down` останавливает основной стенд; его каталоги с данными сохраняются. Локальное клонирование переносит только Git-файлы. Если LibreChat-demo уже существует после прошлого показа, выберите новую папку, например LibreChat-demo-2, и используйте её путь в последующих командах.
+`down` останавливает основной стенд; его каталоги с данными сохраняются. Локальное клонирование переносит только Git-файлы. Если LibreChat-Demo уже существует после прошлого показа, выберите новую папку, например LibreChat-Demo-2, и используйте её путь в последующих командах.
 
 Покажите исходное состояние:
 
@@ -136,7 +136,7 @@ npx playwright install chromium
 Откройте второе окно Git Bash в демопапке и выполните:
 
 ```bash
-cd "/c/Users/User/Documents/LibreChat-demo"
+cd "/c/Users/User/Desktop/LibreChat-Demo"
 npx playwright open --browser chromium --lang=en-US http://localhost:3080
 ```
 
@@ -316,11 +316,11 @@ npm run test:e2e -- --headed
 
 ```bash
 docker compose down
-cd "/c/Users/User/Documents/ChatGPT/Работа"
+cd "/c/Users/User/Desktop/LibreChat-Minimal"
 ./setup.sh
 ```
 
-Сохраните значения тремя нажатиями Enter. После сообщения о готовности откройте http://localhost:3080. Вернутся пользователи и данные основной папки; учётная запись оператора описана в её LOCAL_ACCESS.md. Данные демонстрации останутся в папке LibreChat-demo.
+Сохраните значения тремя нажатиями Enter. После сообщения о готовности откройте http://localhost:3080. Вернутся пользователи и данные основной папки; учётная запись оператора описана в её LOCAL_ACCESS.md. Данные демонстрации останутся в папке LibreChat-Demo.
 
 ## Краткая последовательность на показе
 

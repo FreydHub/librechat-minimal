@@ -19,6 +19,7 @@ $env:OLLAMA_CONTEXT_LENGTH = '8192'
 $env:OLLAMA_NUM_PARALLEL = '1'
 $env:OLLAMA_MODELS = $ModelDirectory
 $process = Start-Process -FilePath $OllamaPath -ArgumentList 'serve' -WindowStyle Hidden `
+    -WorkingDirectory $runtimeDirectory `
     -RedirectStandardOutput (Join-Path $runtimeDirectory 'ollama.stdout.log') `
     -RedirectStandardError (Join-Path $runtimeDirectory 'ollama.stderr.log') -PassThru
 $process.Id | Set-Content -LiteralPath (Join-Path $runtimeDirectory 'ollama.pid')

@@ -1,0 +1,67 @@
+{
+  "verifiedUtc": "2026-12-21T01:50:35.744Z",
+  "source": "C:\\Users\\User\\Documents\\ChatGPT\\Работа",
+  "target": "C:\\Users\\User\\Desktop\\LibreChat-Minimal",
+  "envUnchanged": true,
+  "localAccessUnchanged": true,
+  "containers": [
+    {
+      "name": "api",
+      "status": "healthy"
+    },
+    {
+      "name": "mongodb",
+      "status": "healthy"
+    }
+  ],
+  "bindMounts": [
+    {
+      "service": "api",
+      "source": "C:\\Users\\User\\Desktop\\LibreChat-Minimal\\librechat.yaml",
+      "destination": "/app/librechat.yaml"
+    },
+    {
+      "service": "api",
+      "source": "C:\\Users\\User\\Desktop\\LibreChat-Minimal\\logs",
+      "destination": "/app/logs"
+    },
+    {
+      "service": "api",
+      "source": "C:\\Users\\User\\Desktop\\LibreChat-Minimal\\uploads",
+      "destination": "/app/uploads"
+    },
+    {
+      "service": "mongodb",
+      "source": "C:\\Users\\User\\Desktop\\LibreChat-Minimal\\data-node",
+      "destination": "/data/db"
+    }
+  ],
+  "databaseBeforeLogin": {
+    "users": {
+      "count": 11,
+      "contentsUnchanged": true
+    },
+    "conversations": {
+      "count": 12,
+      "contentsUnchanged": true
+    },
+    "messages": {
+      "count": 24,
+      "contentsUnchanged": true
+    }
+  },
+  "operatorLogin": true,
+  "operatorRole": "ADMIN",
+  "browserLocale": "en-US",
+  "interfaceLanguage": "ru",
+  "savedConversation": {
+    "messageCount": 2,
+    "contentsUnchanged": true,
+    "existingAccountLogin": true
+  },
+  "llmFromApiContainer": {
+    "model": "qwen3:4b-instruct",
+    "realResponseReceived": true
+  },
+  "shortcut": true
+}
