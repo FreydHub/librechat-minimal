@@ -44,12 +44,12 @@ docker compose exec api node -e "fetch('http://host.docker.internal:11434/v1/mod
 
 ## Runtime на этом компьютере
 
-При развёртывании portable Ollama 0.40.25 и веса qwen3:4b-instruct размещены в `%LOCALAPPDATA%\LibreChatMinimal\ollama` и `%LOCALAPPDATA%\LibreChatMinimal\models`. Они находятся вне Git и временной папки проекта. После перезагрузки Windows запустите в PowerShell 7:
+При развёртывании portable Ollama 0.40.25 и веса qwen3:4b-instruct размещены в `%LOCALAPPDATA%\LibreChatMinimal\ollama` и `%LOCALAPPDATA%\LibreChatMinimal\models`. Они находятся вне Git и временной папки проекта. После перезагрузки Windows запустите из папки проекта в обычном Windows PowerShell (5.1) или PowerShell 7:
 
 ```powershell
-pwsh -File .\scripts\start-local-llm.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-local-llm.ps1
 ```
 
-Скрипт запускает процесс скрыто с рабочим каталогом в `%LOCALAPPDATA%\LibreChatMinimal` и проверяет готовность API; повторный вызов не создаёт вторую копию. Логи и PID находятся там же. Runtime не удерживает каталог проекта при его переносе. Windows-служба и автозагрузка не создавались. На другом компьютере сначала установите Ollama и скачайте модель, как описано выше.
+Скрипт сохранён в UTF-8 с BOM для совместимости с Windows PowerShell 5.1. Он запускает процесс скрыто с рабочим каталогом в `%LOCALAPPDATA%\LibreChatMinimal` и проверяет готовность API; повторный вызов не создаёт вторую копию. Логи и PID находятся там же. Runtime не удерживает каталог проекта при его переносе. Windows-служба и автозагрузка не создавались. На другом компьютере сначала установите Ollama и скачайте модель, как описано выше.
 
 Для другого OpenAI-совместимого endpoint запустите setup.sh снова и введите URL/ключ/model ID. Параметр `think: false` в YAML относится к Ollama/Qwen; при несовместимом провайдере удалите его и перезапустите api.

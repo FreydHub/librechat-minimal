@@ -1,0 +1,10 @@
+{
+  "requiredModelAvailable": true,
+  "verifiedUtc": "2026-12-22T11:48:11.2836272Z",
+  "model": "qwen3:4b-instruct",
+  "repeatedInvocationKeepsProcess": true,
+  "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\start-local-llm.ps1",
+  "shellVersion": "5.1.26100.10248",
+  "nativeLaunch": true,
+  "encoding": "UTF-8 with BOM"
+}

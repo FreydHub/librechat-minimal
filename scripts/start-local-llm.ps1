@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$OllamaPath = (Join-Path $env:LOCALAPPDATA 'LibreChatMinimal\ollama\ollama.exe'),
     [string]$ModelDirectory = (Join-Path $env:LOCALAPPDATA 'LibreChatMinimal\models')
 )
