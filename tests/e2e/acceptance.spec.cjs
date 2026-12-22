@@ -60,7 +60,8 @@ test.describe.serial('Приёмка минимального LibreChat', () => 
     const api = await login(page);
     await page.goto('/c/new');
     await expect(page.getByTestId('text-input')).toBeVisible();
-    await expect(page.getByTestId('nav-agents-marketplace-button')).toHaveCount(0);
+    await expect(page.getByTestId('nav-panel-conversations')).toBeVisible();
+    await expect(page.locator('[data-testid^="nav-panel-"]')).toHaveCount(1);
     await expect(page.getByTestId('composer-palette-button')).toBeHidden();
     await expect(page.locator('input[type=file]')).toBeHidden();
     const config = await (await api('/api/config')).json();
@@ -196,6 +197,8 @@ test.describe.serial('Приёмка минимального LibreChat', () => 
       const page = await context.newPage();
       const api = await login(page);
       expect((await (await api('/api/user')).json()).role).toBe('ADMIN');
+      await expect(page.getByTestId('nav-panel-conversations')).toBeVisible();
+      await expect(page.locator('[data-testid^="nav-panel-"]')).toHaveCount(1);
       await expect(page.getByRole('button', { name: /^(Проекты|Все проекты|Новый проект|Projects|New project)$/ })).toHaveCount(0);
       await expect(page.getByTestId('composer-palette-button')).toHaveCount(0);
       await page.goto('/projects');
