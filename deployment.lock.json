@@ -1,0 +1,15 @@
+{
+  "librechat": {
+    "version": "0.8.9",
+    "commit": "d4e85d2205c78413ee27d631d7e3b7313556f21d",
+    "image": "ghcr.io/librechat-ai/librechat-api:v0.8.9@sha256:10cffffb4925a28b7554240558da571382cd1f8922b8d7346aab5b5f5acf9739",
+    "sourceSha256": "619e7c75b203df7e451e186ae9189faa289f3ba846afe4b11fd7a4a4abe1ee08"
+  },
+  "mongodb": {
+    "version": "7.0.50",
+    "image": "mongo:7.0.50@sha256:2e7d41a1f44c2298ee549ab9be485f1e09fc80864b39d55b2a738d7bd8651208"
+  },
+  "frontendBuilder": {
+    "image": "node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5"
+  }
+}

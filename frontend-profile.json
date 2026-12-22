@@ -1,0 +1,14 @@
+{
+  "forceRussian": true,
+  "projects": false,
+  "composerPalette": false,
+  "hiddenSettingsTabs": ["SPEECH", "LANGFUSE"],
+  "hiddenSettings": [
+    "showLia", "unseenTabBadge", "replyNotifications", "replyNotificationSound", "adminPanel",
+    "clientImageResize", "pasteLongTextAsFile", "atCommand", "plusCommand", "slashCommand",
+    "autoExpandTools", "defaultTemporaryChat", "advancedPrompts", "alwaysMakeProd", "autoSendPrompts",
+    "referenceSavedMemories", "defaultStatefulWorkspace", "codeEnvironments", "sharedLinks", "manageFiles",
+    "providerApiKeys", "agentApiKeys", "revokeKeys", "langfuseConnection", "deleteCache",
+    "slackWorkspaces", "channelLinks", "pullRequestAccount", "tokenCredits", "autoRefill"
+  ]
+}

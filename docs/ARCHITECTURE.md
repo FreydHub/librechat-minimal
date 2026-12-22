@@ -5,7 +5,7 @@
 ```mermaid
 flowchart LR
   Browser[Браузер: русский React UI] -->|HTTP 127.0.0.1:3080| API[api: LibreChat v0.8.9]
-  API -->|mongodb:27017| DB[mongodb: mongo 7]
+  API -->|mongodb:27017| DB[mongodb: mongo 7.0.50]
   API -->|OpenAI /v1/chat/completions| LLM[Внешняя LLM / Ollama на хосте]
   DB --- DATA[./data-node]
   API --- UPLOADS[./uploads]
@@ -32,7 +32,13 @@ Compose содержит ровно два сервиса. В `api` находя
 
 `setup.sh` проверяет Docker и OpenSSL, копирует шаблон .env, создаёт отсутствующие JWT/CREDS через OpenSSL, принимает параметры LLM, создаёт bind-каталоги и вызывает `docker compose up -d --build --wait`. Healthy MongoDB предшествует запуску api; готовность api проверяется по `/health`.
 
-Повторный setup сохраняет уже заполненные секреты. Изменения YAML требуют restart api; изменения env_file требуют recreate; изменение слоя локализации — rebuild. Тег v0.8.9 и digest базового образа закреплены в Dockerfile. Для MongoDB используется `mongo:7`: при pull этот major-тег может получать новые patch-версии.
+Повторный setup сохраняет уже заполненные секреты. Изменения YAML требуют restart api; изменения env_file требуют recreate; изменение frontend — rebuild. LibreChat v0.8.9, MongoDB 7.0.50 и Node.js builder закреплены по версии и digest; исходники frontend — по commit и SHA-256 архива. `deployment.lock.json` проверяется модульным тестом на согласованность с Dockerfile и Compose. Наличие новой версии на registry не меняет эти digest.
+
+Frontend собирается штатным upstream build после проверки 4070 русских переводов и преобразования исходников по `frontend-profile.json`. Проекты и выключенные настройки не монтируются в React. Готовые Vite-чанки не переписываются; новые хэши отражают их содержимое. Backend остаётся из того же upstream release.
+
+В `.librechat.state` сохраняется пара runtime-образов; setup останавливает непредусмотренную смену версий. Процедура обновления и ограничения отката описаны в [UPGRADING.md](UPGRADING.md). Прямой вызов Compose обходит эту защиту, поэтому смену версий выполняйте через setup.
+
+Имя Compose-проекта выводится из каталога или задаётся через `COMPOSE_PROJECT_NAME`. Фиксированных имён контейнеров нет; разные проекты получают отдельные сети и относительные каталоги данных. Setup проверяет конфликт каталога проекта и опубликованного порта. Путь `/app` относится к runtime-образу; пользовательский путь хоста в конфигурацию не зашит.
 
 Docker, Bash, OpenSSL и LLM endpoint подготавливаются для выбранной системы до запуска. В Windows команды Bash выполняются через Git Bash; для portable Ollama предусмотрен отдельный PowerShell-помощник. Требования к правам файлов в Linux и параметры подключения приведены в README и LOCAL_LLM.md.
 

@@ -1,9 +1,11 @@
 *
 !Dockerfile
 !scripts/
-!scripts/localize.cjs
 !scripts/ru-default.js
 !scripts/title-ru.cjs
+!scripts/prepare-frontend.cjs
+!frontend-profile.json
+!deployment.lock.json
 !localization/
 !localization/ru.json
-!localization/minimal.css
+!localization/technical-terms.json

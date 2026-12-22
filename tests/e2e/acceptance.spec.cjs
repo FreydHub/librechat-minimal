@@ -48,6 +48,7 @@ test.describe.serial('Приёмка минимального LibreChat', () => 
     await page.locator('#password').fill(credentials.password);
     await page.getByRole('button', { name: 'Продолжить', exact: true }).click();
     await expect(page.getByTestId('text-input')).toBeVisible();
+    await expect(page.getByRole('button', { name: /^(Проекты|Все проекты|Новый проект|Projects|New project)$/ })).toHaveCount(0);
     await page.context().storageState({ path: stateFile });
     fs.writeFileSync(path.join(artifact, 'test-account.json'), JSON.stringify(credentials, null, 2), { mode: 0o600 });
     expect(errors).toEqual([]);
@@ -65,11 +66,18 @@ test.describe.serial('Приёмка минимального LibreChat', () => 
     const config = await (await api('/api/config')).json();
     expect(config.interface.modelSelect).toBe(true);
     for (const key of ['parameters', 'presets', 'webSearch', 'fileSearch', 'multiConvo', 'bookmarks']) expect(config.interface[key], key).toBe(false);
+    await expect(page.getByRole('button', { name: /^(Проекты|Все проекты|Новый проект|Projects|New project)$/ })).toHaveCount(0);
+    await expect(page.getByTestId('composer-palette-button')).toHaveCount(0);
+    await page.goto('/projects');
+    await expect(page).toHaveURL(/\/c\/new/);
+    await expect(page.getByTestId('text-input')).toBeVisible();
     await page.screenshot({ path: path.join(artifact, '03-minimal-chat.png'), fullPage: true });
     await page.getByTestId('nav-user').click();
     await page.getByTestId('nav-settings').click();
     await expect(page.getByRole('tab').first()).toBeVisible();
     const tabs = await page.getByRole('tab').allTextContents();
+    expect(tabs).not.toContain('Голос');
+    expect(tabs).not.toContain('Speech');
     const audit = {};
     for (let i = 0; i < tabs.length; i++) {
       await page.getByRole('tab').nth(i).click();
@@ -80,6 +88,7 @@ test.describe.serial('Приёмка минимального LibreChat', () => 
     }
     fs.writeFileSync(path.join(artifact, 'settings-audit.json'), JSON.stringify(audit, null, 2));
     for (const text of Object.values(audit)) expect(text).not.toMatch(/com_[a-z][a-z0-9_]+/);
+    for (const text of Object.values(audit)) expect(text).not.toMatch(/Связываемые ссылки|Управление файлами|Slack|кэширование TTS|распознавание речи/i);
     for (const text of Object.values(audit)) expect(text).not.toMatch(/(?:^|\n)(?:Appearance|Settings|General|Chat|Speech|Data|Account|Steer|Your channel account links|Checking this connection…)(?:$|\n)/);
     await context.close();
   });
@@ -134,7 +143,7 @@ test.describe.serial('Приёмка минимального LibreChat', () => 
   });
 
   test('Exactly two containers and preserved account/messages after restart', async ({ browser }) => {
-    const names = execFileSync('docker', ['ps', '--format', '{{.Names}}'], { encoding: 'utf8' }).trim().split(/\r?\n/).sort();
+    const names = execFileSync('docker', ['compose', 'ps', '--services', '--status', 'running'], { encoding: 'utf8' }).trim().split(/\r?\n/).sort();
     expect(names).toEqual(['api', 'mongodb']);
     execFileSync('docker', ['compose', 'restart'], { encoding: 'utf8', timeout: 120_000 });
     execFileSync('docker', ['compose', 'up', '-d', '--wait', '--wait-timeout', '180'], { encoding: 'utf8', timeout: 210_000 });
@@ -148,5 +157,57 @@ test.describe.serial('Приёмка минимального LibreChat', () => 
     expect(convo.title).toBe(conversationTitle);
     await page.screenshot({ path: path.join(artifact, '06-after-restart.png'), fullPage: true });
     await context.close();
+  });
+
+  test('English language settings from another deployment do not leak into the Russian profile', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ locale: 'en-US' });
+    await context.addCookies([{ name: 'lang', value: 'en', url: baseURL }]);
+    // Seed the document once; the same-origin audio iframe shares this storage.
+    await context.addInitScript(() => { if (window === window.top) localStorage.setItem('lang', '"en"'); });
+    const page = await context.newPage();
+    await page.goto('/login');
+    await expect(page.getByRole('heading', { name: 'Добро пожаловать' })).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+    expect(await page.evaluate(() => localStorage.getItem('lang'))).toBe('"ru"');
+    await context.close();
+  });
+
+  test('Mobile navigation and conversation actions remain Russian and contain no projects', async ({ browser }) => {
+    const context = await browser.newContext({ locale: 'en-US', viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    await login(page);
+    await page.getByTestId('header-open-sidebar-button').click();
+    await expect(page.getByRole('button', { name: /^(Проекты|Все проекты|Новый проект|Projects|New project)$/ })).toHaveCount(0);
+    await page.locator('[data-conversation-link]').first().hover();
+    await page.getByTestId('convo-options-trigger').first().click();
+    const menu = page.getByRole('menu').last();
+    await expect(menu).toBeVisible();
+    await expect(menu).not.toContainText(/Rename|Delete|Archive|Mark as|Pin|Project|com_ui_/);
+    await page.screenshot({ path: path.join(artifact, '08-mobile-russian.png'), fullPage: true });
+    await context.close();
+  });
+
+  test('the minimal frontend applies to administrator accounts too', async ({ browser }) => {
+    const changeRole = role => execFileSync('docker', ['compose', 'exec', '-T', 'mongodb', 'mongosh', '--quiet', 'LibreChat', '--eval', `const r=db.users.updateOne({email:${JSON.stringify(credentials.email)}},{$set:{role:${JSON.stringify(role)}}});if(r.matchedCount!==1)quit(1);print('ok');`], { encoding: 'utf8' });
+    let context;
+    try {
+      changeRole('ADMIN');
+      context = await browser.newContext({ locale: 'en-US' });
+      const page = await context.newPage();
+      const api = await login(page);
+      expect((await (await api('/api/user')).json()).role).toBe('ADMIN');
+      await expect(page.getByRole('button', { name: /^(Проекты|Все проекты|Новый проект|Projects|New project)$/ })).toHaveCount(0);
+      await expect(page.getByTestId('composer-palette-button')).toHaveCount(0);
+      await page.goto('/projects');
+      await expect(page).toHaveURL(/\/c\/new/);
+      await page.getByTestId('nav-user').click();
+      await page.getByTestId('nav-settings').click();
+      const tabs = await page.getByRole('tab').allTextContents();
+      expect(tabs).not.toContain('Голос');
+      expect(tabs).not.toContain('Speech');
+    } finally {
+      await context?.close();
+      changeRole('USER');
+    }
   });
 });

@@ -1,0 +1,53 @@
+name: Verify deployment
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22.19.0
+          cache: npm
+      - run: npm ci
+      - if: runner.os == 'Windows'
+        run: npm test
+      - if: runner.os == 'Linux'
+        run: sudo env PATH="$PATH" npm test
+
+  clean-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22.19.0
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Deploy clean checkout with pinned images
+        run: sudo env SETUP_NONINTERACTIVE=1 ./setup.sh
+      - name: Check Russian interface without a model dependency
+        run: npm run test:e2e -- --grep 'English browser: Russian login|Minimal UI and Russian settings|English language settings from another deployment'
+      - if: failure()
+        run: sudo docker compose logs --tail=80
+      - if: always()
+        run: sudo docker compose down

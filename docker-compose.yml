@@ -1,11 +1,10 @@
 name: ${COMPOSE_PROJECT_NAME:-librechat-minimal}
 services:
   api:
-    image: librechat-minimal:0.8.9-ru1
+    image: ${COMPOSE_PROJECT_NAME:-librechat-minimal}-api:0.8.9-ru2
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: api
     init: true
     restart: unless-stopped
     ports:
@@ -51,8 +50,7 @@ services:
         max-size: 10m
         max-file: "3"
   mongodb:
-    image: mongo:7
-    container_name: mongodb
+    image: mongo:7.0.50@sha256:2e7d41a1f44c2298ee549ab9be485f1e09fc80864b39d55b2a738d7bd8651208
     restart: unless-stopped
     command: [mongod, --noauth, --bind_ip_all]
     volumes:

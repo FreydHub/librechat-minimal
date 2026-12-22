@@ -2,7 +2,7 @@
 
 ## Назначение и стек
 
-`librechat-minimal` содержит конфигурацию развёртывания LibreChat **v0.8.9**, upstream commit **d4e85d2205c78413ee27d631d7e3b7313556f21d**. React frontend и Node.js API работают в одном образе; MongoDB **7** хранит пользователей и диалоги. В базовом Docker Compose два сервиса: `api` и `mongodb`.
+`librechat-minimal` содержит конфигурацию развёртывания LibreChat **v0.8.9**, upstream commit **d4e85d2205c78413ee27d631d7e3b7313556f21d**. React frontend собирается из этих исходников и поставляется вместе с Node.js API; MongoDB **7.0.50** хранит пользователей и диалоги. Версии и digest закреплены в `deployment.lock.json`. В базовом Docker Compose два сервиса: `api` и `mongodb`.
 
 LLM подключается как внешний OpenAI-совместимый endpoint. Это может быть удалённый сервис или Ollama, установленная на хосте. Выбор провайдера, каталога проекта и операционной системы определяется окружением развёртывания.
 
@@ -13,16 +13,18 @@ LLM подключается как внешний OpenAI-совместимый
 | Путь | Назначение |
 |---|---|
 | `docker-compose.yml` | Сервисы, сеть, healthchecks, bind mounts и публикация HTTP-порта |
-| `Dockerfile` | Слой локализации над образом LibreChat с закреплёнными тегом и digest |
+| `Dockerfile` | Сборка frontend из закреплённых исходников и runtime того же release |
+| `deployment.lock.json` | Версии, commit, checksum исходников и digest образов |
+| `frontend-profile.json` | Политика языка, проектов, инструментов и настроек |
 | `librechat.yaml` | Минимальный интерфейс, начальные права USER, LLM endpoint и запрет загрузок |
 | `setup.sh` | Проверка зависимостей, создание `.env`, генерация секретов и запуск |
 | `.env.example` | Шаблон параметров с пустыми секретами |
-| `scripts/ru-default.js` | Русский язык до запуска React при отсутствии сохранённого выбора |
-| `scripts/localize.cjs` | Патч HTML, переводов, ARIA-меток и сжатых ресурсов при сборке |
+| `scripts/ru-default.js` | Политика языка до запуска React, включая сохранённый en в русском профиле |
+| `scripts/prepare-frontend.cjs` | Проверка словаря и преобразование исходников перед штатной сборкой |
 | `scripts/title-ru.cjs` | Проверка русского заголовка, одна повторная генерация и fallback |
 | `scripts/start-local-llm.ps1` | Необязательный помощник для portable Ollama в Windows; пути задаются параметрами |
 | `scripts/check-docs.cjs` | Проверка ответа локальной LLM по трём файлам документации |
-| `localization/` | Дополнения к переводам и CSS минимального интерфейса |
+| `localization/` | Полные EN/RU-словари release, точный список технических исключений и upstream-лицензия |
 | `tests/`, `playwright.config.cjs` | Модульные и сквозные проверки |
 | `docs/` | Архитектура, локализация, LLM и расширение конфигурации |
 | `docs/evidence/` | Протоколы отдельных проверок; результаты относятся к указанным условиям |
@@ -36,9 +38,11 @@ LLM подключается как внешний OpenAI-совместимый
 - Сохраняйте в базовом Compose два сервиса. Meilisearch, Postgres/pgvector, RAG API и Redis подключаются отдельно по [SCALING.md](docs/SCALING.md).
 - После изменения `librechat.yaml` выполните `docker compose restart api`. После изменения прав выйдите из приложения и войдите снова.
 - После изменения `.env` выполните `docker compose up -d --force-recreate api`: значения `env_file` применяются при создании контейнера.
-- После изменения Dockerfile, скриптов локализации или `localization/` выполните `docker compose up -d --build api`.
+- После изменения Dockerfile, профиля, скриптов локализации или `localization/` выполните `docker compose up -d --build api`.
 - `setup.sh` записывает model ID в две помеченные строки YAML и пересоздаёт `api`. Сохраняйте маркеры `setup:model-list` и `setup:title-model`.
-- Сверяйте поля YAML с закреплённой версией LibreChat. При обновлении образа повторно проверьте структуру frontend-чанков, SDK генерации заголовков и сквозные сценарии.
+- Сверяйте поля YAML с закреплённой версией LibreChat. При обновлении синхронно меняйте lock, Dockerfile, Compose и снимки словарей; повторно проверяйте преобразования исходников, SDK заголовков и сквозные сценарии. Изменения структуры исходников должны останавливать сборку. Минифицированные чанки не редактируются; Vite формирует новые хэши ресурсов.
+- Для операций с контейнерами используйте `docker compose exec`, а не глобальные имена. Не добавляйте `container_name`: разные каталоги должны иметь независимые проекты, порты и данные.
+- `.librechat.state` хранит версии работающей установки. Смена образов через setup требует запланированного обновления по [UPGRADING.md](docs/UPGRADING.md), резервной копии и `ALLOW_VERSION_CHANGE=1`.
 - Сохраняйте LF и исполняемый Git mode `100755` для `setup.sh`. PowerShell-скрипт хранится в UTF-8 с BOM для Windows PowerShell 5.1.
 
 ## Секреты и рабочие данные
@@ -53,7 +57,8 @@ LLM подключается как внешний OpenAI-совместимый
 
 | Имя | Назначение |
 |---|---|
-| `COMPOSE_PROJECT_NAME` | Имя Compose-проекта, по умолчанию `librechat-minimal` |
+| `COMPOSE_PROJECT_NAME` | Имя Compose-проекта, выводится из имени каталога, сохраняется в .env |
+| `APP_TITLE` | Название приложения, по умолчанию `ИИ-помощник` |
 | `BIND_ADDRESS` | Адрес публикации HTTP-порта, по умолчанию `127.0.0.1` |
 | `PORT` | Порт хоста, по умолчанию `3080`; внутри контейнера используется `3080` |
 | `DOMAIN_CLIENT`, `DOMAIN_SERVER` | URL frontend/API, по умолчанию `http://localhost:3080` |
@@ -66,10 +71,11 @@ LLM подключается как внешний OpenAI-совместимый
 | `ALLOW_EMAIL_LOGIN` | Локальный вход по email и паролю; начальное значение `true` |
 | `ALLOW_SOCIAL_LOGIN`, `ALLOW_SOCIAL_REGISTRATION` | Социальный вход и регистрация; начальное значение `false` |
 | `SETUP_NONINTERACTIVE` | Параметр `setup.sh`: значение `1` отключает вопросы в терминале |
+| `ALLOW_VERSION_CHANGE` | Параметр `setup.sh`: значение `1` разрешает заранее подготовленную смену образов |
 
 В Compose заданы `MONGO_URI=mongodb://mongodb:27017/LibreChat`, `ENDPOINTS=custom`, `SEARCH=false`, `USE_REDIS=false`, `USE_REDIS_STREAMS=false` и пустой `RAG_API_URL`. Меняйте их в Compose при соответствующем расширении системы.
 
-`LIBRECHAT_LOG_DIR=/app/logs` направляет файловые логи в bind mount. `SCHEDULES_SINGLE_PROCESS=true` описывает один процесс API; schedules отключены в YAML. `STATIC_CACHE_MAX_AGE=0` и `STATIC_CACHE_S_MAX_AGE=0` обеспечивают перепроверку патченных ресурсов. `NODE_OPTIONS=--require=/app/title-ru.cjs` и `ENFORCE_RUSSIAN_TITLES=true` включают проверку названий.
+`LIBRECHAT_LOG_DIR=/app/logs` направляет файловые логи в bind mount. `SCHEDULES_SINGLE_PROCESS=true` описывает один процесс API; schedules отключены в YAML. `STATIC_CACHE_MAX_AGE=0` и `STATIC_CACHE_S_MAX_AGE=0` обеспечивают перепроверку ресурсов. `NODE_OPTIONS=--require=/app/title-ru.cjs` и `ENFORCE_RUSSIAN_TITLES=true` включают проверку названий. Пути `/app` — внутренний контракт образа, относительные bind mounts — пути выбранного клона на хосте.
 
 ## Проверки
 
@@ -82,7 +88,7 @@ npm ci
 npm test
 ```
 
-Для тестов нужны Node.js 22+, npm, Bash и OpenSSL. `docker compose config --quiet` требует созданного `.env`. Сквозные тесты запускайте после изменений поведения на отдельной установке с Docker, Chromium и моделью `qwen3:4b-instruct`: `npm run test:e2e`. Они создают пользователя, перезапускают контейнеры и проверяют состав работающих сервисов. Требования и настройка адреса описаны в README.
+Для тестов нужны Node.js 22+, npm, Bash и OpenSSL CLI. `docker compose config --quiet` требует созданного `.env`. Сквозные тесты запускайте после изменений поведения на отдельной установке с Docker, Chromium и моделью `qwen3:4b-instruct`: `npm run test:e2e`. Они создают пользователя, проверяют USER/ADMIN и мобильный экран, перезапускают контейнеры своего проекта. Временная роль тестового администратора возвращается на USER. Требования и настройка адреса описаны в README. CI проверяет модули Windows/Linux и чистое Linux-развёртывание без зависимости от LLM.
 
 После изменения AGENTS.md, ARCHITECTURE.md или SCALING.md выполните `npm run test:docs` с доступной локальной LLM. Если обновляете опубликованный протокол `docs/evidence/agent-check.json`, сохраните актуальные хэши входных файлов и проверьте смысл ответа.
 
