@@ -105,6 +105,19 @@ function prepareFrontend(root, dictionaryFile, profileFile, lockFile) {
     });
     filterRegistry('client/src/components/Nav/Settings/types.ts', 'TABS', text => !profile.hiddenSettingsTabs.some(tab => text.includes(`id: SettingsTabValues.${tab},`)));
   }
+  // Display the configured label without renaming endpoint IDs in saved chats.
+  patch('client/src/hooks/Endpoint/useEndpoints.ts', 'label: alternateName[ep] || ep,', "label: getEndpointField(endpointsConfig, ep, 'modelDisplayLabel') || alternateName[ep] || ep,");
+  patch('client/src/hooks/Input/useMentions.ts', '  getConfigDefaults,', '  getConfigDefaults,\n  getEndpointField,');
+  patch('client/src/hooks/Input/useMentions.ts', "label: alternateName[endpoint as string] ?? endpoint ?? '',", "label: getEndpointField(endpointsConfig, endpoint, 'modelDisplayLabel') || alternateName[endpoint as string] || endpoint || '',");
+  const avatar = 'packages/client/src/components/Avatar.tsx';
+  patch(avatar, "import { useAvatar } from '~/hooks';", "import { useAvatar, useLocalize } from '~/hooks';");
+  patch(avatar, '  const avatarSrc = useAvatar(user);', '  const avatarSrc = useAvatar(user);\n  const localize = useLocalize();');
+  patch(avatar, "() => alt || `${user?.name || user?.username || user?.email || ''}'s avatar`,", "() => alt || `${localize('com_ui_avatar')}: ${user?.name || user?.username || user?.email || ''}`,");
+  patch(avatar, '[alt, user?.name, user?.username, user?.email],', '[alt, localize, user?.name, user?.username, user?.email],');
+  const toast = 'packages/client/src/components/Toast.tsx';
+  patch(toast, '>(({ className, ...props }, ref) => (', '>(({ className, ...props }, ref) => {\n  const localize = useLocalize();\n  return (');
+  patch(toast, '    ref={ref}', "    ref={ref}\n    label={`${localize('com_ui_settings_section_notifications')} ({hotkey})`}");
+  patch(toast, "));\nToastViewport.displayName", ");\n});\nToastViewport.displayName");
   const link = 'client/src/components/Conversations/ConvoLink.tsx';
   patch(link, "const displayTitle = title || localize('com_ui_untitled');", "const displayTitle = !title || /^new chat$/i.test(title) ? localize('com_ui_new_chat') : title;");
   patch(link, "title: title || localize('com_ui_untitled'),", 'title: displayTitle,', 2);

@@ -815,7 +815,7 @@
   "com_endpoint_reasoning_summary": "Саммари рассуждений",
   "com_endpoint_save_as_preset": "Сохранить как Пресет",
   "com_endpoint_search": "Поиск эндпоинта по имени",
-  "com_endpoint_search_endpoint_models": "Поиск {{0}} моделей...",
+  "com_endpoint_search_endpoint_models": "Поиск моделей: {{0}}",
   "com_endpoint_search_models": "Поиск моделей...",
   "com_endpoint_search_var": "Поиск {{0}}...",
   "com_endpoint_set_custom_name": "Задайте кастомное имя на случай, если вы сможете найти эту предустановку :)",
