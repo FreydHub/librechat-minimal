@@ -4,18 +4,18 @@
   "sources": [
     {
       "file": "AGENTS.md",
-      "sha256": "a445997726088c1f3dcf5304d1f6d9786a6e72fab8e32aa8381cebf3f909a8af"
+      "sha256": "81cbc81ad458f9cd1c5173f40db3f401e425730dd226f2e6bb19754ecc9380f4"
     },
     {
       "file": "docs/ARCHITECTURE.md",
-      "sha256": "e56c4ddfef8d4fdb2fe230072422ee49afb01bd5d28b1443bbb0c7b589c45d4d"
+      "sha256": "6be31ff3fe462d18ee79a347243f2c0495a5ba3176295a87350a61641bf5b6d5"
     },
     {
       "file": "docs/SCALING.md",
-      "sha256": "9c60800abf3fd4771c04888ea1346673e1107ede6190c86748576932774b718f"
+      "sha256": "b50664538d596587401c1de1c2140d8382ad09bd084b71be06b598305e4e0adc"
     }
   ],
-  "answer": "**Контейнеры**: `api`, `mongodb`  \n**Хранилища**: `data-node`, `uploads`, `logs`  \n**Внешний LLM**: OpenAI-совместимый endpoint (настроенный через `LLM_BASE_URL` и `LLM_API_KEY`)  \n\n**Для вкладки агентов**:  \n- В `librechat.yaml` изменить:  \n  ```yaml\n  interface:\n    agents:\n      use: true\n      create: true\n      share: false\n      public: false\n    marketplace:\n      use: true\n  endpoints:\n    agents:\n      allowedProviders: [Corporate]\n  ```  \n- В `docker-compose.yml` изменить:  \n  `ENDPOINTS: custom,agents`  \n\n**Провайдер**: `Corporate` (должен быть настроен ранее)  \n**Переменная**: `ENDPOINTS`  \n\n**Команда применения**:  \n```bash\ndocker compose up -d --force-recreate api\n```  \n\nПосле этого выйти и войти в приложение заново.",
+  "answer": "**Контейнеры**: `api`, `mongodb`  \n**Хранилища**: `data-node`, `uploads`, `logs`  \n**Внешний LLM**: OpenAI-совместимый endpoint (указывается в `LLM_BASE_URL`)  \n\n**YAML-поля для вкладки агентов**:  \n- `interface.agents.use: true`  \n- `interface.agents.create: true`  \n- `interface.agents.share: false`  \n- `interface.agents.public: false`  \n- `interface.marketplace.use: true`  \n- `endpoints.agents.allowedProviders: [Corporate]`  \n\n**Провайдер**: `Corporate`  \n**Переменная ENDPOINTS**: `ENDPOINTS: custom,agents`  \n\n**Команда применения**:  \n```bash\ndocker compose up -d --force-recreate api\n```  \n\nПосле этого выйдите и войдите в приложение заново.",
   "checks": {
     "services": true,
     "provider": true,
@@ -24,11 +24,11 @@
     "apply": true
   },
   "usage": {
-    "prompt_tokens": 4683,
+    "prompt_tokens": 5489,
     "prompt_tokens_details": {
-      "cached_tokens": 0
+      "cached_tokens": 1
     },
-    "completion_tokens": 235,
-    "total_tokens": 4918
+    "completion_tokens": 209,
+    "total_tokens": 5698
   }
 }

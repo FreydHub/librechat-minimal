@@ -1,0 +1,198 @@
+{
+  "verifiedUtc": "2026-12-22T18:29:33.282Z",
+  "sourceCommit": "84f2764cf3a96d68839e4013010c655a0348d82f",
+  "localization": {
+    "englishKeys": 4070,
+    "russianKeys": 4070,
+    "missingKeys": 0,
+    "invalidInterpolation": 0,
+    "exactTechnicalExceptions": 51,
+    "sourceBuild": true,
+    "forceRussian": true
+  },
+  "frontend": {
+    "projectsNotMounted": true,
+    "projectRoutesRedirect": true,
+    "composerPaletteNotMounted": true,
+    "onlyConversationNavigation": true,
+    "disabledIntegrationSettingsRemoved": true,
+    "roles": [
+      "USER",
+      "ADMIN"
+    ],
+    "viewports": [
+      {
+        "width": 1440,
+        "height": 1000
+      },
+      {
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "invalidLoginErrorRussian": true,
+    "persistentBrowser": {
+      "checkedUtc": "2026-12-22T18:26:04.191Z",
+      "reusedBrowserProfile": true,
+      "englishCookieSeeded": true,
+      "russianInterface": true,
+      "projectsAbsent": true,
+      "paletteAbsent": true,
+      "storedLanguageRussian": true
+    },
+    "configuredEndpointLabelVisible": true,
+    "modelSelectionVerified": true,
+    "sharedAccessibilityLabelsRussian": true,
+    "mentionPicker": {
+      "checkedUtc": "2026-12-22T18:27:30.122Z",
+      "configuredEndpointLabelVisible": true,
+      "internalEndpointNameAbsent": true
+    }
+  },
+  "unitTests": [
+    {
+      "environment": "Windows, Node.js 22.19.0",
+      "passed": 24,
+      "failed": 0
+    },
+    {
+      "environment": "Linux Alpine Docker container, Node.js 24",
+      "passed": 24,
+      "failed": 0
+    }
+  ],
+  "browserTests": {
+    "primary": {
+      "startTime": "2026-12-22T18:24:20.481Z",
+      "duration": 66144.231,
+      "expected": 7,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "freshClone": {
+      "sourceCommit": "9eae1ce076b44071cbc89d1a80f6d7c87f9bc56e",
+      "envInitiallyAbsent": true,
+      "dataInitiallyAbsent": true,
+      "setupExitCode": 0,
+      "httpPort": 3081,
+      "projectName": "portable-review",
+      "stats": {
+        "startTime": "2026-12-22T18:05:01.484Z",
+        "duration": 66886.731,
+        "expected": 7,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "primaryRanConcurrently": true,
+      "secondaryContainersRemovedAfterTest": true
+    },
+    "model": "qwen3:4b-instruct",
+    "titles": {
+      "russianPrompt": "Как ухаживать за кактусом",
+      "englishPrompt": "Как варить рис"
+    }
+  },
+  "deployment": {
+    "librechat": {
+      "version": "0.8.9",
+      "commit": "d4e85d2205c78413ee27d631d7e3b7313556f21d",
+      "image": "ghcr.io/librechat-ai/librechat-api:v0.8.9@sha256:10cffffb4925a28b7554240558da571382cd1f8922b8d7346aab5b5f5acf9739",
+      "sourceSha256": "619e7c75b203df7e451e186ae9189faa289f3ba846afe4b11fd7a4a4abe1ee08"
+    },
+    "mongodb": {
+      "version": "7.0.50",
+      "image": "mongo:7.0.50@sha256:2e7d41a1f44c2298ee549ab9be485f1e09fc80864b39d55b2a738d7bd8651208"
+    },
+    "frontendBuilder": {
+      "image": "node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5"
+    }
+  },
+  "guards": {
+    "checkedUtc": "2026-12-22T18:06:29.288Z",
+    "namespaceConflictRejected": true,
+    "portConflictRejected": true,
+    "unplannedDatabaseVersionChangeRejected": true,
+    "primaryContainersUnchanged": true
+  },
+  "originalData": {
+    "users": {
+      "restoredCount": 12,
+      "originalDocumentsUnchanged": true
+    },
+    "conversations": {
+      "restoredCount": 15,
+      "originalDocumentsUnchanged": true
+    },
+    "messages": {
+      "restoredCount": 30,
+      "originalDocumentsUnchanged": true
+    }
+  },
+  "documentation": {
+    "sources": [
+      {
+        "file": "AGENTS.md",
+        "sha256": "81cbc81ad458f9cd1c5173f40db3f401e425730dd226f2e6bb19754ecc9380f4"
+      },
+      {
+        "file": "docs/ARCHITECTURE.md",
+        "sha256": "6be31ff3fe462d18ee79a347243f2c0495a5ba3176295a87350a61641bf5b6d5"
+      },
+      {
+        "file": "docs/SCALING.md",
+        "sha256": "b50664538d596587401c1de1c2140d8382ad09bd084b71be06b598305e4e0adc"
+      }
+    ],
+    "checks": {
+      "services": true,
+      "provider": true,
+      "agents": true,
+      "endpoint": true,
+      "apply": true
+    },
+    "linksAndShellSnippetsValid": true
+  },
+  "limitations": [
+    "No physical macOS or ARM host was tested. Image manifests support amd64/arm64; CPU and Docker requirements still apply.",
+    "Live model scenarios used local Ollama and qwen3:4b-instruct. Arbitrary external provider behavior was not verified.",
+    "Dictionary completeness checks do not replace editorial review of every phrase or functional tests of disabled LibreChat modules."
+  ],
+  "secretScan": {
+    "checkedUtc": "2026-12-22T18:24:50.714Z",
+    "commits": 14,
+    "uniqueBlobs": 104,
+    "localSecretsFound": 0,
+    "findings": [],
+    "scope": "All Git commits and known local secrets before evidence publication"
+  },
+  "ci": {
+    "url": "https://github.com/FreydHub/librechat-minimal/actions/runs/51135682802",
+    "sourceCommit": "84f2764cf3a96d68839e4013010c655a0348d82f",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "unit (windows-2022)",
+        "passed": 24,
+        "failed": 0,
+        "conclusion": "success"
+      },
+      {
+        "name": "unit (ubuntu-24.04)",
+        "passed": 24,
+        "failed": 0,
+        "conclusion": "success"
+      },
+      {
+        "name": "clean-browser",
+        "cleanBuildAndDeployment": true,
+        "passed": 3,
+        "failed": 0,
+        "externalModelRequired": false,
+        "conclusion": "success"
+      }
+    ]
+  }
+}

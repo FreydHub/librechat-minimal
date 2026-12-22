@@ -1,17 +1,19 @@
 {
+  "verifiedUtc": "2026-12-22T18:29:33.282Z",
   "method": "mongodump --archive --gzip / mongorestore --archive --gzip",
   "workingDatabase": "LibreChat",
-  "restoreDatabase": "LibreChatAcceptanceRestore",
+  "restoreDatabase": "LibreChatUXRestore",
   "sourceCounts": {
-    "users": 8,
-    "conversations": 8,
-    "messages": 16
+    "users": 12,
+    "conversations": 15,
+    "messages": 30
   },
   "restoredCounts": {
-    "users": 8,
-    "conversations": 8,
-    "messages": 16
+    "users": 12,
+    "conversations": 15,
+    "messages": 30
   },
+  "allOriginalDocumentsMatch": true,
   "match": true,
   "testDatabaseRemoved": true
 }
