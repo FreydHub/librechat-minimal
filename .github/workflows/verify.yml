@@ -46,7 +46,8 @@ jobs:
       - name: Deploy clean checkout with pinned images
         run: sudo env SETUP_NONINTERACTIVE=1 ./setup.sh
       - name: Check Russian interface without a model dependency
-        run: npm run test:e2e -- --grep 'English browser: Russian login|Minimal UI and Russian settings|English language settings from another deployment'
+        run: |
+          npm run test:e2e -- --grep 'English browser: Russian login|Minimal UI and Russian settings|English language settings from another deployment'
       - if: failure()
         run: sudo docker compose logs --tail=80
       - if: always()
