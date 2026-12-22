@@ -4,18 +4,18 @@
   "sources": [
     {
       "file": "AGENTS.md",
-      "sha256": "8b05292bee6d27db2d5d6e9813d8dab4631268384753851e7fcef07a34421aeb"
+      "sha256": "a445997726088c1f3dcf5304d1f6d9786a6e72fab8e32aa8381cebf3f909a8af"
     },
     {
       "file": "docs/ARCHITECTURE.md",
-      "sha256": "0743b7b050917b449a5ffd1b72e60b86cfbe2d7dd264d3c0c80a2a8e031f2291"
+      "sha256": "e56c4ddfef8d4fdb2fe230072422ee49afb01bd5d28b1443bbb0c7b589c45d4d"
     },
     {
       "file": "docs/SCALING.md",
-      "sha256": "4452e78e5c847218b7e7ef1120451eb999ee1dcf8fe32826784c3d1fc59e8886"
+      "sha256": "9c60800abf3fd4771c04888ea1346673e1107ede6190c86748576932774b718f"
     }
   ],
-  "answer": "**Контейнеры**: `api`, `mongodb`  \n**Хранилища**: `./data-node`, `./uploads`, `./logs`  \n**Внешний LLM**: OpenAI-совместимый endpoint (через `LLM_BASE_URL`)  \n\n**Для вкладки агентов**:  \n- В `docker-compose.yml` изменить поле `ENDPOINTS`:  \n  **Поле**: `ENDPOINTS`  \n  **Значение**: `ENDPOINTS: custom,agents`  \n  **Провайдер**: `custom`  \n- В `librechat.yaml` добавить:  \n  ```yaml\n  interface:\n    agents:\n      use: true\n      create: true\n      share: false\n      public: false\n    marketplace:\n      use: true\n  endpoints:\n    agents:\n      allowedProviders: [Corporate]\n  ```  \n- Перезапустить:  \n  ```bash\n  docker compose up -d --force-recreate api\n  ```  \n- Выйти и войти снова для обновления прав.  \n\n**Примечание**: Агенты не требуют Postgres/RAG/Redis. Проверьте `/api/endpoints` и права роли.",
+  "answer": "**Контейнеры**: `api`, `mongodb`  \n**Хранилища**: `data-node`, `uploads`, `logs`  \n**Внешний LLM**: OpenAI-совместимый endpoint (настроенный через `LLM_BASE_URL` и `LLM_API_KEY`)  \n\n**Для вкладки агентов**:  \n- В `librechat.yaml` изменить:  \n  ```yaml\n  interface:\n    agents:\n      use: true\n      create: true\n      share: false\n      public: false\n    marketplace:\n      use: true\n  endpoints:\n    agents:\n      allowedProviders: [Corporate]\n  ```  \n- В `docker-compose.yml` изменить:  \n  `ENDPOINTS: custom,agents`  \n\n**Провайдер**: `Corporate` (должен быть настроен ранее)  \n**Переменная**: `ENDPOINTS`  \n\n**Команда применения**:  \n```bash\ndocker compose up -d --force-recreate api\n```  \n\nПосле этого выйти и войти в приложение заново.",
   "checks": {
     "services": true,
     "provider": true,
@@ -24,11 +24,11 @@
     "apply": true
   },
   "usage": {
-    "prompt_tokens": 3902,
+    "prompt_tokens": 4683,
     "prompt_tokens_details": {
-      "cached_tokens": 1
+      "cached_tokens": 0
     },
-    "completion_tokens": 267,
-    "total_tokens": 4169
+    "completion_tokens": 235,
+    "total_tokens": 4918
   }
 }
