@@ -72,7 +72,5 @@ E2E создаёт отдельную тестовую учётную запис
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — сервисы, данные, границы стенда.
 - [docs/LOCALIZATION.md](docs/LOCALIZATION.md) — исследование исходников и русификация.
 - [docs/SCALING.md](docs/SCALING.md) — включение агентов, MCP и RAG.
-- [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) — технический отчёт с результатами приёмки.
-- [docs/DEMO.md](docs/DEMO.md) — пошаговый сценарий показа всех критериев.
 
 Порт опубликован только на loopback, MongoDB не публикуется на хост. Для корпоративного доступа нужны HTTPS, ограничение регистрации и отдельная политика бэкапов; внешний reverse proxy не входит в минимальный двухконтейнерный стенд.
